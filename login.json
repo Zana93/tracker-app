@@ -3,9 +3,20 @@
   "role": "admin",
   "v": 1,
   "iter": 600000,
-  "salt": "RMFzwbRoIGNzxnk/Y+/kXA==",
-  "iv": "TBzI+ZRYduOEb1fU",
-  "data": "gQB3/tT7RIy8FIQ7pW384CqQHT/iyT1SUp0Lb3HwDdPGMqMLRMO+PoDqTNTLcFFUdib4Aw4TcPHACQh5a/uCNr7+bilikZN3w5rND61PG5krywY/7ouGg56xxmKJBW28cD1TLULzhoUERFv0/ms7E9/C1KEWgXSpC7nbnETsBoxR7vMR5FPOE4fEN9Dbnh9imm5A8BFT90kTFpORFjmyJbx02NdL+BVRkj/Balm8VzC2g8uWqwEiARhUYoH3nBVdLA=="
+  "salt": "4LMjlFFgJm5FqkvdiIe0ZQ==",
+  "iv": "gdusAxAu+MVK5c8q",
+  "data": "7RNTW4h2TNjkGCaJ3z/XnnzY4+dVhIqqKRCXcx/9z1sxSr1Hdij0qSSYCk60jtdOEQnYdLuQZwwx7zzpWZjTN1doUL9VQvHTGZTL+tAQuf3DWioKhOEGq6wxeOwPvJstld03kCOjXFIdTx0QrNappCKvZMSLDoswsmuyvwPdtR3vhPkXrJIoYzcxCfb4yyuCQ5rsPF8NcstOeM1lPBf85158qSFc5v5XUucVKLJA3yJL4d6T3F/vvuTF21LjJo+VUrbIEhX+j6KxPWPgyX2TCNk6gg==",
+  "user": "zanahaji",
+  "owner": "Zana93",
+  "repo": "market-tracker",
+  "rec": {
+   "v": 1,
+   "iter": 600000,
+   "salt": "cwnGTMncty3y3C4G9RRHZQ==",
+   "iv": "zNX6lUtd1RJT3BfE",
+   "data": "tO3TKbDc62a70n5vhFhFILGKS5SFO6eKED5IRqY+4BmJvTaWvfX9AKDBQJhf/5Hot8hA32UWLHI782wOSTtHzAQXDqx5lUmNJ+RuaqavNAboyblYsba2dVtxEikUPvXvzB2lK9E8qS6uCl25lprr6wbLPhklICt/kNdL6GqYs+dXYZIluX0suUMKGLcAJwMnW8oaRVoUl9bZVZXuBIxi4IYJ72stH0HV5QI588aZY2SWPedGCASSJou8GXWGzbEnBeka1nXH3ddK2FCDTnfqbRaU9A=="
+  },
+  "email": "d•••@gmail.com"
  },
  {
   "user": "zana",
