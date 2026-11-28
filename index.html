@@ -48,7 +48,7 @@ let LOGIN = null;
 async function loadLogin(force) {
   if (!force && LOGIN && LOGIN.length) return;
   const repo = location.pathname.split('/').filter(x => x && !x.includes('.'))[0] || 'tracker-app', owner = (location.hostname.split('.')[0] || 'zana93');
-  try { const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/login.json?t=${Date.now()}`, {headers: {Accept: 'application/vnd.github.raw+json'}, cache: 'no-store'}); if (r.ok) { LOGIN = await r.json(); return; } } catch {}
+  try { const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/login.json?t=${Date.now()}`, {headers: {Accept: 'application/vnd.github.raw+json'}, cache: 'no-store'}); if (r.ok) { const j = await r.json(); LOGIN = Array.isArray(j) ? j : j && j.content ? JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))))) : []; if (Array.isArray(LOGIN)) return; } } catch {}
   try { const r = await fetch('login.json?t=' + Date.now(), {cache: 'no-store'}); LOGIN = r.ok ? await r.json() : []; } catch { LOGIN = []; }
 }
 function pwForm(msg) {
