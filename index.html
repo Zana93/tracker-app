@@ -44,7 +44,13 @@ async function openSeal(pw, e) {
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64u8(e.iv)}, key, b64u8(e.data))));
 }
 let LOGIN = null;
-async function loadLogin() { if (LOGIN === null || !LOGIN.length) { try { const r = await fetch('login.json?t=' + Date.now(), {cache: 'no-store'}); LOGIN = r.ok ? await r.json() : []; } catch { LOGIN = []; } } }
+// newest accounts: read straight from the repo (GitHub Pages can serve an older copy for a few minutes), fall back to the site copy
+async function loadLogin(force) {
+  if (!force && LOGIN && LOGIN.length) return;
+  const repo = location.pathname.split('/').filter(x => x && !x.includes('.'))[0] || 'tracker-app', owner = (location.hostname.split('.')[0] || 'zana93');
+  try { const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/login.json?t=${Date.now()}`, {headers: {Accept: 'application/vnd.github.raw+json'}, cache: 'no-store'}); if (r.ok) { LOGIN = await r.json(); return; } } catch {}
+  try { const r = await fetch('login.json?t=' + Date.now(), {cache: 'no-store'}); LOGIN = r.ok ? await r.json() : []; } catch { LOGIN = []; }
+}
 function pwForm(msg) {
   box.innerHTML = `<h1 style="display:flex;align-items:center;gap:10px"><img src="icon.svg" width="38" height="38" alt="">چاودێری بازاڕ</h1><p>بە ناو و پاسۆردی خۆت بچۆ ژوورەوە.</p>
     <label>ناو</label><input id="un" autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto" value="${(get('mt.lastUser') || '').replace(/[&<>"]/g, '')}">
@@ -55,8 +61,11 @@ function pwForm(msg) {
   const go = async () => {
     const un = $('un').value.trim().toLowerCase(), pw = $('pw').value; if (!un || !pw) return;
     $('go').disabled = true; $('go').textContent = '…'; $('er').textContent = '';
-    for (const e of LOGIN.filter(e => (e.user || 'admin').toLowerCase() === un)) {
-      try { const c = await openSeal(pw, e); set(K, {...c, user: e.user || c.user || 'admin', role: c.role}); set('mt.lastUser', un); return start(); } catch {}
+    await loadLogin(true); // pick up accounts added a moment ago
+    const same = LOGIN.filter(e => (e.user || 'admin').toLowerCase() === un);
+    // name typed slightly differently? the password alone still finds the right account
+    for (const e of same.length ? same : LOGIN) {
+      try { const c = await openSeal(pw, e); set(K, {...c, user: e.user || c.user || 'admin', role: c.role}); set('mt.lastUser', (e.user || un).toLowerCase()); return start(); } catch {}
     }
     $('go').disabled = false; $('go').textContent = 'چوونەژوورەوە'; $('er').textContent = 'ناو یان پاسۆرد هەڵەیە';
   };
