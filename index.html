@@ -98,7 +98,7 @@ function forgot(msg, user) {
   $('fgo').onclick = () => { const u = $('fu').value.trim(), c = $('fc').value.trim(); if (u && c) resetFlow(u, c); };
 }
 async function resetFlow(user, code) {
-  await loadLogin();
+  await loadLogin(true);
   const un = String(user).trim().toLowerCase(), e = (LOGIN || []).find(x => (x.user || 'admin').toLowerCase() === un);
   if (!e || !e.rec) return forgot(e ? 'ئەم ئەکاونتە ئیمەیڵی بۆ دانەنراوە.' : 'ئەم ناوە نییە.', user);
   box.innerHTML = '<div class="spin"></div>';
