@@ -84,26 +84,51 @@ async function seal(pw, payload) {
   const data = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(payload))));
   return {v: 1, iter, salt: u8b64(salt), iv: u8b64(iv), data: u8b64(data)};
 }
-function forgot(msg, user) {
+// automatic reset email: the owner's Google Apps Script (its address is in mail.json next to this page)
+let MAILURL;
+async function mailUrl() {
+  if (MAILURL !== undefined) return MAILURL; MAILURL = '';
+  const repo = location.pathname.split('/').filter(x => x && !x.includes('.'))[0] || 'tracker-app', owner = (location.hostname.split('.')[0] || 'zana93');
+  try { const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/mail.json?t=${Date.now()}`, {headers: {Accept: 'application/vnd.github.raw+json'}, cache: 'no-store'}); if (r.ok) { const j = await r.json(); MAILURL = j.url || (j.content ? JSON.parse(atob(j.content.replace(/\n/g, ''))).url : '') || ''; } } catch {}
+  if (!MAILURL) try { const r = await fetch('mail.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) MAILURL = (await r.json()).url || ''; } catch {}
+  return MAILURL;
+}
+function forgot(msg, user, showCode) {
+  const v = String(user || get('mt.lastUser') || '').replace(/[&<>"]/g, '');
   box.innerHTML = `<h1 style="display:flex;align-items:center;gap:10px"><img src="icon.svg" width="38" height="38" alt="">پاسۆردت لەبیر چووە؟</h1>
-    <p>ئەو ئیمەیڵەی کاتی دروستکردنی ئەکاونتەکەت هات بکەرەوە و <b>لینکەکەی</b> دابگرە. یان ناوەکەت و <b>کۆدەکەی ناو ئیمەیڵەکە</b> لێرە بنووسە.</p>
-    <label>ناو</label><input id="fu" autocapitalize="none" spellcheck="false" dir="auto" value="${String(user || get('mt.lastUser') || '').replace(/[&<>"]/g, '')}">
+    <div id="byMail"><p>ناوی ئەکاونتەکەت یان ئیمەیڵەکەت بنووسە. لینکی دانانی پاسۆردی نوێ بۆ ئیمەیڵەکەت دەنێردرێت.</p>
+    <label>ناو یان ئیمەیڵ</label><input id="fw" autocapitalize="none" spellcheck="false" dir="auto" value="${v}">
+    <button id="fsend">📧 ناردنی لینک بۆ ئیمەیڵ</button><div class="err" id="fms" style="color:inherit"></div></div>
+    <details id="byCode" ${showCode ? 'open' : ''} style="margin-top:14px"><summary style="cursor:pointer;font-size:14px">کۆدی ئیمەیڵت هەیە؟</summary>
+    <label>ناو</label><input id="fu" autocapitalize="none" spellcheck="false" dir="auto" value="${v}">
     <label>کۆدی ئیمەیڵ</label><input id="fc" dir="ltr" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX">
-    <button id="fgo">بەردەوامبوون</button><div class="err" id="fer">${msg || ''}</div>
-    <p style="margin-top:14px;font-size:13px">ئەگەر ئیمەیڵت بۆ ئەکاونتەکە دانەنابوو: ئادمینێکی تر دەتوانێت لە <b>👥 ئەکاونتەکان</b> پاسۆردێکی نوێت بۆ دابنێت، یان بە Tokenـی GitHub بچۆ ژوورەوە.</p>
+    <button id="fgo">بەردەوامبوون</button></details>
+    <div class="err" id="fer">${msg || ''}</div>
+    <p style="margin-top:14px;font-size:13px">ئەگەر ئیمەیڵت بۆ ئەکاونتەکە دانەنابوو: ئادمینێک دەتوانێت لە <b>👥 ئەکاونتەکان</b> پاسۆردێکی نوێت بۆ دابنێت.</p>
     <button class="link" id="tk">چوونەژوورەوە بە Token</button>
     <button class="link" id="bk">گەڕانەوە</button>`;
   const $ = id => document.getElementById(id);
   $('tk').onclick = () => form(); $('bk').onclick = () => pwForm();
   $('fgo').onclick = () => { const u = $('fu').value.trim(), c = $('fc').value.trim(); if (u && c) resetFlow(u, c); };
+  mailUrl().then(u => { if (!u) { $('byMail').hidden = true; $('byCode').open = true; } });
+  const send = async () => {
+    const who = $('fw').value.trim(); if (!who) return $('fw').focus();
+    const url = await mailUrl(); if (!url) return;
+    $('fsend').disabled = true; $('fsend').textContent = '…'; $('fms').textContent = '';
+    let ok = false;
+    try { const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({a: 'forgot', who})}); ok = r.ok; } catch {}
+    $('fsend').disabled = false; $('fsend').textContent = '📧 ناردنی لینک بۆ ئیمەیڵ';
+    $('fms').innerHTML = ok ? '✓ ئەگەر ئەم ناو یان ئیمەیڵە بۆ ئەکاونتێک دانرابێت، لینکەکە نێردرا. <b>Inbox</b> و <b>Spam</b> بپشکنە.' : 'نەنێردرا، دووبارە هەوڵ بدەرەوە.';
+  };
+  $('fsend').onclick = send; $('fw').onkeydown = e => { if (e.key === 'Enter') send(); };
 }
 async function resetFlow(user, code) {
   await loadLogin(true);
   const un = String(user).trim().toLowerCase(), e = (LOGIN || []).find(x => (x.user || 'admin').toLowerCase() === un);
-  if (!e || !e.rec) return forgot(e ? 'ئەم ئەکاونتە ئیمەیڵی بۆ دانەنراوە.' : 'ئەم ناوە نییە.', user);
+  if (!e || !e.rec) return forgot(e ? 'ئەم ئەکاونتە ئیمەیڵی بۆ دانەنراوە.' : 'ئەم ناوە نییە.', user, true);
   box.innerHTML = '<div class="spin"></div>';
   let c;
-  try { c = await openSeal(normCode(code), e.rec); } catch { return forgot('کۆدەکە هەڵەیە.', user); }
+  try { c = await openSeal(normCode(code), e.rec); } catch { return forgot('کۆدەکە هەڵەیە.', user, true); }
   c = {...c, user: e.user || c.user || 'admin'};
   box.innerHTML = `<h1 style="display:flex;align-items:center;gap:10px"><img src="icon.svg" width="38" height="38" alt="">پاسۆردی نوێ</h1><p><b>${un.replace(/[&<>"]/g, '')}</b> — پاسۆردێکی نوێ دابنێ.</p>
     <label>پاسۆردی نوێ</label><input id="n1" type="password" autocomplete="new-password">
